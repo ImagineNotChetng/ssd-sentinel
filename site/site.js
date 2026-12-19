@@ -33,20 +33,26 @@
   }
 
   document.querySelectorAll("[data-copy]").forEach((btn) => {
+    const label = btn.textContent;
+    let timer;
+    let latestClick = 0;
     btn.addEventListener("click", async () => {
       const targetId = btn.getAttribute("data-copy");
       const codeEl = targetId ? document.getElementById(targetId) : null;
       if (!codeEl) return;
+      const click = ++latestClick;
+      clearTimeout(timer);
+      let feedback = "Copied";
       try {
         await navigator.clipboard.writeText(codeEl.textContent || "");
-        const prev = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = prev;
-        }, 1600);
       } catch {
-        btn.textContent = "Copy manually";
+        feedback = "Copy manually";
       }
+      if (click !== latestClick) return;
+      btn.textContent = feedback;
+      timer = setTimeout(() => {
+        btn.textContent = label;
+      }, 1600);
     });
   });
 })();
